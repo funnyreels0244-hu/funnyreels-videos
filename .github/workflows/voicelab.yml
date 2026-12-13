@@ -1,0 +1,44 @@
+name: voicelab
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  kokoro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get -qq install -y espeak-ng >/dev/null && pip install -q kokoro soundfile && python lab/gen_kokoro.py
+      - uses: actions/upload-artifact@v4
+        with: { name: kokoro, path: o }
+  chatterbox:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { v: ["cb_calm 0.5 0.5", "cb_lively 0.8 0.3"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q chatterbox-tts
+      - run: python lab/gen_chatterbox.py ${{ matrix.v }}
+      - id: n
+        run: echo "n=$(echo '${{ matrix.v }}' | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ steps.n.outputs.n }}", path: o }
+  score:
+    needs: [kokoro, chatterbox]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { path: o, merge-multiple: true }
+      - run: |
+          mkdir -p o/phonon lab/out && cp lab/phonon/*.wav o/phonon/ && ls -R o | head -50
+          sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q librosa
+          python lab/score.py
+      - run: |
+          git config user.name funnyreels-bot; git config user.email bot@users.noreply.github.com
+          git add lab/out && git commit -qm "voicelab results" && for i in 1 2 3; do git pull -q --rebase && git push -q && echo PUSHED && break; sleep 5; done
