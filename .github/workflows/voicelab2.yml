@@ -1,0 +1,37 @@
+name: voicelab2
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  pocket:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        v:
+          - ["pocket_a", '{"se":"jane","tr":"michael","un":"peter_yearsley"}']
+          - ["pocket_b", '{"se":"vera","tr":"paul","un":"stuart_bell"}']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q pocket-tts scipy
+      - run: python lab/gen_pocket.py "${{ matrix.v[0] }}" '${{ matrix.v[1] }}'
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.v[0] }}", path: o }
+  score:
+    needs: [pocket]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { path: o, merge-multiple: true }
+      - run: |
+          mkdir -p o/phonon lab/out && cp lab/phonon/*.wav o/phonon/
+          sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q librosa
+          python lab/score.py && mv lab/out/scores.json lab/out/scores2.json
+      - run: |
+          git config user.name funnyreels-bot; git config user.email bot@users.noreply.github.com
+          git add lab/out && git commit -qm "voicelab2 results" && for i in 1 2 3; do git pull -q --rebase && git push -q && echo PUSHED && break; sleep 5; done
