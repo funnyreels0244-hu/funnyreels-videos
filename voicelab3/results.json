@@ -1,0 +1,214 @@
+{
+ "phonon": {
+  "utmos_mean": 4.495,
+  "utmos_lines": [
+   4.469,
+   4.503,
+   4.515,
+   4.491
+  ],
+  "wer_mean": 0.058,
+  "wer_lines": [
+   0.0,
+   0.091,
+   0.143,
+   0.0
+  ],
+  "heard": [
+   "order in the court. Today's case, who really invented Swedish meatballs.",
+   "Excuse me? Swedish meatballs are literally in the name, your honour.",
+   "That is a LIE. King Charles brought them home from Turkey in 1714.",
+   "Okay, maybe he had a point about the kebabs."
+  ],
+  "rtf_compute_s_per_audio_s": 0.301,
+  "load_s": 2.9,
+  "model": "Phonon 31M (ptts, current engine)",
+  "license": "Apache-2.0",
+  "note": "",
+  "timing": [
+   {
+    "i": 0,
+    "synth_s": 2.07,
+    "audio_s": 5.52,
+    "rtf": 0.374
+   },
+   {
+    "i": 1,
+    "synth_s": 1.62,
+    "audio_s": 4.96,
+    "rtf": 0.326
+   },
+   {
+    "i": 2,
+    "synth_s": 1.64,
+    "audio_s": 5.52,
+    "rtf": 0.297
+   },
+   {
+    "i": 3,
+    "synth_s": 0.5,
+    "audio_s": 3.36,
+    "rtf": 0.148
+   }
+  ]
+ },
+ "chatterbox_turbo": {
+  "utmos_mean": 4.284,
+  "utmos_lines": [
+   4.312,
+   3.928,
+   4.444,
+   4.452
+  ],
+  "wer_mean": 0.053,
+  "wer_lines": [
+   0.0,
+   0.0,
+   0.214,
+   0.0
+  ],
+  "heard": [
+   "Order in the court today's case who really invented Swedish meatballs",
+   "Excuse me, Swedish meatballs are literally in the name, your honor.",
+   "That is a Lee. King Charles brought them home from Turkey in 1714.",
+   "Okay, maybe he had a point about the kebabs"
+  ],
+  "rtf_compute_s_per_audio_s": 2.54,
+  "load_s": 28.0,
+  "model": "ResembleAI/chatterbox-turbo (built-in voice)",
+  "license": "MIT",
+  "note": "one built-in voice; other voices need a 5s+ reference clip",
+  "timing": [
+   {
+    "i": 0,
+    "synth_s": 16.58,
+    "audio_s": 4.48,
+    "rtf": 3.7
+   },
+   {
+    "i": 1,
+    "synth_s": 9.43,
+    "audio_s": 4.48,
+    "rtf": 2.105
+   },
+   {
+    "i": 2,
+    "synth_s": 10.38,
+    "audio_s": 4.84,
+    "rtf": 2.144
+   },
+   {
+    "i": 3,
+    "synth_s": 8.42,
+    "audio_s": 3.84,
+    "rtf": 2.192
+   }
+  ]
+ },
+ "qwen3_vd17": {
+  "utmos_mean": 3.0,
+  "utmos_lines": [
+   3.376,
+   3.21,
+   2.889,
+   2.524
+  ],
+  "wer_mean": 0.036,
+  "wer_lines": [
+   0.0,
+   0.0,
+   0.143,
+   0.0
+  ],
+  "heard": [
+   "Order in the court! Today's case, who really invented Swedish meatballs?",
+   "Excuse me? Swedish meatballs are literally in the name, Your Honor.",
+   "That is a lie! King Charles brought them home from Turkey in 1714!",
+   "Okay, maybe he had a point about the kebabs."
+  ],
+  "rtf_compute_s_per_audio_s": 8.623,
+  "load_s": 21.8,
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "license": "Apache-2.0",
+  "note": "voice + accent + emotion from a text description per line",
+  "timing": [
+   {
+    "i": 0,
+    "synth_s": 54.77,
+    "audio_s": 6.32,
+    "rtf": 8.666
+   },
+   {
+    "i": 1,
+    "synth_s": 38.2,
+    "audio_s": 4.4,
+    "rtf": 8.681
+   },
+   {
+    "i": 2,
+    "synth_s": 38.39,
+    "audio_s": 4.56,
+    "rtf": 8.42
+   },
+   {
+    "i": 3,
+    "synth_s": 29.37,
+    "audio_s": 3.36,
+    "rtf": 8.74
+   }
+  ]
+ },
+ "ming3_05b": {
+  "utmos_mean": 1.905,
+  "utmos_lines": [
+   1.417,
+   2.532,
+   1.272,
+   2.4
+  ],
+  "wer_mean": 0.091,
+  "wer_lines": [
+   0.0,
+   0.0,
+   0.143,
+   0.222
+  ],
+  "heard": [
+   "Order in the court! Today's case, who really invented Swedish meatballs?",
+   "Excuse me Swedish meatballs are literally in the name your honor",
+   "That is a LIE! King Charles brought them home from Turkey in 1714!",
+   "Okay, maybe he had a point about the k-bobs."
+  ],
+  "rtf_compute_s_per_audio_s": 9.152,
+  "load_s": 12.6,
+  "model": "inclusionAI/Ming-3.0-tts-0.5b",
+  "license": "MIT",
+  "note": "voice design from a text description per line",
+  "timing": [
+   {
+    "i": 0,
+    "synth_s": 40.58,
+    "audio_s": 4.5,
+    "rtf": 9.017
+   },
+   {
+    "i": 1,
+    "synth_s": 37.21,
+    "audio_s": 4.0,
+    "rtf": 9.302
+   },
+   {
+    "i": 2,
+    "synth_s": 48.27,
+    "audio_s": 5.2,
+    "rtf": 9.282
+   },
+   {
+    "i": 3,
+    "synth_s": 36.84,
+    "audio_s": 4.1,
+    "rtf": 8.986
+   }
+  ]
+ }
+}
