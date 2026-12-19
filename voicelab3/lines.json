@@ -1,0 +1,15 @@
+{
+ "lines": [
+  ["judge", "Order in the court! Today's case: who really invented Swedish meatballs?"],
+  ["sweden", "Excuse me? Swedish meatballs are literally in the name, your honor."],
+  ["turkey", "That is a LIE! King Charles brought them home from Turkey in seventeen fourteen!"],
+  ["sweden_aside", "...okay, maybe he had a point about the kebabs."]
+ ],
+ "phonon": {"judge": "Sir Bramwell", "sweden": "Maeve", "turkey": "Pippa", "sweden_aside": "Maeve"},
+ "design": {
+  "judge": "A big, warm, booming elderly male judge with a deep, rich, resonant voice and a refined British accent. Theatrical and commanding, opening a cartoon courtroom case with gusto and a hint of amusement.",
+  "sweden": "A young Swedish woman speaking English with a strong, sing-song Swedish accent. Smug, sarcastic and a little offended, with sharp comedic timing.",
+  "turkey": "A middle-aged Turkish man speaking English with a heavy Turkish accent. Furious and shouting, outraged and fast, over-the-top cartoon anger.",
+  "sweden_aside": "A young Swedish woman speaking English with a strong, sing-song Swedish accent. Quiet, sheepish and embarrassed, mumbling as she reluctantly admits defeat."
+ }
+}

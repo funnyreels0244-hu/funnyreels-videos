@@ -1,0 +1,92 @@
+name: voicelab3
+# Voice lab 3: same 4 courtroom lines through each free, commercial-OK candidate on a CPU runner.
+# Scores: UTMOS22-strong (naturalness), Whisper-small WER (clarity), compute seconds per audio second.
+# Output: voicelab3/<engine>/line0N.wav + all_lines.mp3, voicelab3/results.json
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "comma list of jobs to run (phonon,qwen,ming,turbo); empty = all", required: false, default: "" }
+permissions: { contents: write }
+jobs:
+  phonon:
+    if: inputs.only == '' || contains(inputs.only, 'phonon')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - run: pip install -q ptts soundfile numpy && python voicelab3/gen_phonon.py
+      - uses: actions/upload-artifact@v4
+        with: { name: phonon, path: o }
+  qwen:
+    if: inputs.only == '' || contains(inputs.only, 'qwen')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: nproc; free -g; df -h / | tail -1
+      - run: |
+          sudo apt-get -qq install -y sox libsox-fmt-all >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts soundfile
+      - run: python voicelab3/gen_qwen.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qwen, path: o, if-no-files-found: ignore }
+  ming:
+    if: inputs.only == '' || contains(inputs.only, 'ming')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - run: |
+          git clone -q --depth 1 https://github.com/inclusionAI/Ming-3.0-tts.git /tmp/ming
+          cd /tmp/ming
+          # CPU run: load weights in float32 instead of bfloat16 (autocast blocks are CUDA-only and switch off by themselves)
+          sed -i 's/torch\.bfloat16/torch.float32/g' ming_tts.py modeling_bailingmm.py
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+      - run: python voicelab3/gen_ming.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ming, path: o, if-no-files-found: ignore }
+  turbo:
+    if: inputs.only == '' || contains(inputs.only, 'turbo')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts==0.1.7
+      - run: python voicelab3/gen_turbo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: turbo, path: o, if-no-files-found: ignore }
+  score:
+    needs: [phonon, qwen, ming, turbo]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { path: o, merge-multiple: true }
+      - run: |
+          ls -R o | head -60
+          sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q librosa faster-whisper==1.2.1
+          python voicelab3/score.py
+      - run: |
+          git config user.name funnyreels-bot; git config user.email bot@users.noreply.github.com
+          git add voicelab3 && git commit -qm "voicelab3 results" || { echo nothing; exit 0; }
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && echo PUSHED && exit 0; sleep $((5 + RANDOM % 10)); done
+          exit 1
